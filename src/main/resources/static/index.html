@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Product Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="container-xl d-flex flex-wrap align-items-center justify-content-between gap-3 py-3">
+      <div>
+        <h1 class="h4 mb-0">Product Management System</h1>
+        <p class="mb-0 small text-light-emphasis">Stock, pricing and categories in one place</p>
+      </div>
+      <button class="btn btn-light fw-semibold" id="btnAdd" type="button">
+        <i class="bi bi-plus-lg me-1"></i>Add product
+      </button>
+    </div>
+  </header>
+
+  <main class="container-xl py-4">
+
+    <!-- Summary -->
+    <section class="row g-3 mb-4" aria-label="Inventory summary">
+      <div class="col-6 col-md-3">
+        <div class="stat"><span class="stat-label">Products</span><span class="stat-value" id="statCount">0</span></div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat"><span class="stat-label">Units in stock</span><span class="stat-value" id="statUnits">0</span></div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat"><span class="stat-label">Stock value</span><span class="stat-value" id="statValue">₹0</span></div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat stat-warn"><span class="stat-label">Low stock</span><span class="stat-value" id="statLow">0</span></div>
+      </div>
+    </section>
+
+    <!-- Reports toolbar -->
+    <section class="panel mb-4" aria-label="Reports and filters">
+      <h2 class="h6 mb-3">Find products</h2>
+      <div class="row g-3 align-items-end">
+        <div class="col-12 col-md-6 col-lg-3">
+          <label for="minPrice" class="form-label">Minimum price (₹)</label>
+          <div class="input-group">
+            <input type="number" class="form-control" id="minPrice" min="0" step="0.01" placeholder="e.g. 500">
+            <button class="btn btn-outline-primary" id="btnPrice" type="button">Filter</button>
+          </div>
+        </div>
+        <div class="col-12 col-md-6 col-lg-3">
+          <label for="categoryFilter" class="form-label">Category</label>
+          <div class="input-group">
+            <input type="text" class="form-control" id="categoryFilter" list="categoryList" placeholder="e.g. Stationery" autocomplete="off">
+            <datalist id="categoryList"></datalist>
+            <button class="btn btn-outline-primary" id="btnCategory" type="button">Filter</button>
+          </div>
+        </div>
+        <div class="col-12 col-md-6 col-lg-3">
+          <label for="topLimit" class="form-label">Most stocked items</label>
+          <div class="input-group">
+            <input type="number" class="form-control" id="topLimit" min="1" max="100" value="5">
+            <button class="btn btn-outline-primary" id="btnTop" type="button">Show top</button>
+          </div>
+        </div>
+        <div class="col-12 col-md-6 col-lg-3 d-flex gap-2">
+          <button class="btn btn-warning flex-fill" id="btnLow" type="button">
+            <i class="bi bi-exclamation-triangle me-1"></i>Low stock
+          </button>
+          <button class="btn btn-outline-secondary flex-fill" id="btnClear" type="button">Show all</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Table -->
+    <section class="panel p-0" aria-label="Products">
+      <div class="d-flex justify-content-between align-items-center px-3 pt-3 pb-2">
+        <h2 class="h6 mb-0" id="tableTitle">All products</h2>
+        <span class="badge text-bg-light border" id="resultCount">0 results</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Product</th>
+              <th scope="col">Category</th>
+              <th scope="col" class="text-end">Price</th>
+              <th scope="col" class="text-end">Quantity</th>
+              <th scope="col">Status</th>
+              <th scope="col" class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="productBody"></tbody>
+        </table>
+      </div>
+      <div id="emptyState" class="empty-state d-none">
+        <i class="bi bi-box-seam"></i>
+        <p class="mb-2">No products match this view.</p>
+        <button class="btn btn-sm btn-primary" id="btnEmptyAdd" type="button">Add a product</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add / Edit modal -->
+  <div class="modal fade" id="productModal" tabindex="-1" aria-labelledby="productModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <form class="modal-content" id="productForm" novalidate>
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="productModalTitle">Add product</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="alert alert-danger d-none" id="formError" role="alert"></div>
+          <input type="hidden" id="productId">
+          <div class="mb-3">
+            <label for="productName" class="form-label">Product name</label>
+            <input type="text" class="form-control" id="productName" maxlength="100" required>
+            <div class="invalid-feedback">Enter a product name (up to 100 characters).</div>
+          </div>
+          <div class="mb-3">
+            <label for="category" class="form-label">Category</label>
+            <input type="text" class="form-control" id="category" maxlength="50" list="categoryList" required autocomplete="off">
+            <div class="invalid-feedback">Enter a category (up to 50 characters).</div>
+          </div>
+          <div class="row g-3">
+            <div class="col-6">
+              <label for="price" class="form-label">Price (₹)</label>
+              <input type="number" class="form-control" id="price" min="0.01" step="0.01" required>
+              <div class="invalid-feedback">Price must be greater than 0.00.</div>
+            </div>
+            <div class="col-6">
+              <label for="quantity" class="form-label">Quantity</label>
+              <input type="number" class="form-control" id="quantity" min="0" step="1" required>
+              <div class="invalid-feedback">Quantity must be 0 or more.</div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSave">Save product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete confirmation modal -->
+  <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="deleteModalTitle">Delete product</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          Delete <strong id="deleteName"></strong>? This can't be undone.
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Keep product</button>
+          <button type="button" class="btn btn-danger" id="btnConfirmDelete">Delete product</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toasts -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastHost"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

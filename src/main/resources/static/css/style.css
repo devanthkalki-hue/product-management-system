@@ -1,0 +1,60 @@
+:root {
+  --ink: #17262b;
+  --teal: #0f5c63;
+  --teal-dark: #0b4950;
+  --paper: #f4f6f5;
+  --line: #d9e0de;
+  --amber: #b45309;
+  --amber-bg: #fef3c7;
+  --bs-primary: #0f5c63;
+  --bs-primary-rgb: 15, 92, 99;
+  --bs-body-font-family: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bs-body-color: var(--ink);
+}
+
+body { background: var(--paper); font-feature-settings: "tnum"; }
+
+.app-header { background: var(--teal-dark); color: #fff; }
+.app-header .text-light-emphasis { color: #b8d4d6 !important; }
+
+.btn-primary { --bs-btn-bg: var(--teal); --bs-btn-border-color: var(--teal);
+  --bs-btn-hover-bg: var(--teal-dark); --bs-btn-hover-border-color: var(--teal-dark);
+  --bs-btn-active-bg: var(--teal-dark); }
+.btn-outline-primary { --bs-btn-color: var(--teal); --bs-btn-border-color: var(--teal);
+  --bs-btn-hover-bg: var(--teal); --bs-btn-hover-border-color: var(--teal);
+  --bs-btn-active-bg: var(--teal); }
+
+.stat { background: #fff; border: 1px solid var(--line); border-radius: 6px;
+  padding: .85rem 1rem; display: flex; flex-direction: column; height: 100%; }
+.stat-label { font-size: .8rem; color: #55686c; }
+.stat-value { font-size: 1.6rem; font-weight: 700; line-height: 1.2; }
+.stat-warn { border-left: 4px solid var(--amber); }
+.stat-warn .stat-value { color: var(--amber); }
+
+.panel { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 1rem; }
+.panel.p-0 { padding: 0; }
+.form-label { font-size: .85rem; font-weight: 600; margin-bottom: .25rem; }
+
+.table > :not(caption) > * > * { padding: .7rem 1rem; }
+.table thead th { font-size: .8rem; font-weight: 600; color: #55686c;
+  background: #eef2f1; border-bottom: 1px solid var(--line); }
+.table td.num, .table th.num { text-align: right; }
+
+.badge-ok { background: #dcefe9; color: #0b4a3f; }
+.badge-low { background: var(--amber-bg); color: var(--amber); }
+.badge-out { background: #fde2e2; color: #991b1b; }
+
+tr.low-row td:first-child { box-shadow: inset 4px 0 0 var(--amber); }
+
+.empty-state { text-align: center; padding: 3rem 1rem; color: #55686c; }
+.empty-state .bi { font-size: 2.2rem; display: block; margin-bottom: .5rem; }
+
+.btn:focus-visible, .form-control:focus, .form-select:focus {
+  box-shadow: 0 0 0 .2rem rgba(15, 92, 99, .3); border-color: var(--teal); }
+
+@media (max-width: 575.98px) {
+  .table > :not(caption) > * > * { padding: .6rem .6rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
