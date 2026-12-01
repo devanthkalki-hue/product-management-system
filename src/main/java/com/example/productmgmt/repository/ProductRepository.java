@@ -1,3 +1,4 @@
+
 package com.example.productmgmt.repository;
 
 import com.example.productmgmt.entity.Product;
@@ -12,14 +13,13 @@ import java.util.List;
 @Repository
 public interface ProductRepository extends JpaRepository<Product, Integer> {
 
+    @Query(value = "SELECT AUTO_INCREMENT FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND LOWER(TABLE_NAME) = 'products'", nativeQuery = true)
+    Long findNextProductId();
+
     List<Product> findByPriceGreaterThanEqual(BigDecimal minPrice);
 
     List<Product> findByCategoryIgnoreCase(String category);
 
-    /**
-     * Top-N by stock. The explicit @Query keeps the method name required by the
-     * specification while letting the Pageable decide N (PageRequest.of(0, limit)).
-     */
     @Query("SELECT p FROM Product p ORDER BY p.quantity DESC, p.productId ASC")
     List<Product> findTopNByOrderByQuantityDesc(Pageable pageable);
 

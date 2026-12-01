@@ -1,3 +1,4 @@
+
 package com.example.productmgmt.service;
 
 import com.example.productmgmt.dto.ProductDTO;
@@ -6,6 +7,8 @@ import java.math.BigDecimal;
 import java.util.List;
 
 public interface ProductService {
+
+    Long getNextProductId();
 
     ProductDTO addProduct(ProductDTO dto);
 

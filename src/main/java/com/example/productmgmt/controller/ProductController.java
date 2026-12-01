@@ -1,3 +1,4 @@
+
 package com.example.productmgmt.controller;
 
 import com.example.productmgmt.dto.ProductDTO;
@@ -20,63 +21,111 @@ public class ProductController {
         this.service = service;
     }
 
-    // ---------------- CRUD ----------------
+    // Get next auto-increment product ID
 
-    /** ProductAdd - 201 */
-    @PostMapping
-    public ResponseEntity<ProductDTO> add(@Valid @RequestBody ProductDTO dto) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(service.addProduct(dto));
+    @GetMapping("/next-id")
+    public ResponseEntity<Long> nextId() {
+
+        return ResponseEntity.ok()
+                .header("Cache-Control", "no-store")
+                .body(service.getNextProductId());
     }
 
-    /** ProductDisplay - 200 */
+    // Add product
+
+    @PostMapping
+    public ResponseEntity<ProductDTO> add(
+            @Valid @RequestBody ProductDTO dto) {
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(service.addProduct(dto));
+    }
+
+    // Display all products
+
     @GetMapping
     public ResponseEntity<List<ProductDTO>> display() {
-        return ResponseEntity.ok(service.getAllProducts());
+
+        return ResponseEntity.ok(
+            service.getAllProducts()
+        );
     }
 
-    /** ProductGetById - 200 */
+    // Get product by ID
+
     @GetMapping("/{productId}")
-    public ResponseEntity<ProductDTO> getById(@PathVariable Integer productId) {
-        return ResponseEntity.ok(service.getProductById(productId));
+    public ResponseEntity<ProductDTO> getById(
+            @PathVariable Integer productId) {
+
+        return ResponseEntity.ok(
+            service.getProductById(productId)
+        );
     }
 
-    /** ProductUpdate - 200 */
+    // Update product
+
     @PutMapping("/{productId}")
-    public ResponseEntity<ProductDTO> update(@PathVariable Integer productId,
-                                             @Valid @RequestBody ProductDTO dto) {
-        return ResponseEntity.ok(service.updateProduct(productId, dto));
+    public ResponseEntity<ProductDTO> update(
+            @PathVariable Integer productId,
+            @Valid @RequestBody ProductDTO dto) {
+
+        return ResponseEntity.ok(
+            service.updateProduct(productId, dto)
+        );
     }
 
-    /** ProductDelete - 204 */
+    // Delete product
+
     @DeleteMapping("/{productId}")
-    public ResponseEntity<Void> delete(@PathVariable Integer productId) {
+    public ResponseEntity<Void> delete(
+            @PathVariable Integer productId) {
+
         service.deleteProduct(productId);
+
         return ResponseEntity.noContent().build();
     }
 
-    // ---------------- Reports ----------------
+    // Minimum price report
 
-    /** Rep: Price - GET /reports/price?minPrice= */
     @GetMapping("/reports/price")
-    public ResponseEntity<List<ProductDTO>> reportByPrice(@RequestParam BigDecimal minPrice) {
-        return ResponseEntity.ok(service.getByMinPrice(minPrice));
+    public ResponseEntity<List<ProductDTO>> reportByPrice(
+            @RequestParam BigDecimal minPrice) {
+
+        return ResponseEntity.ok(
+            service.getByMinPrice(minPrice)
+        );
     }
 
-    /** Rep: Category - GET /reports/category?category= */
+    // Category report
+
     @GetMapping("/reports/category")
-    public ResponseEntity<List<ProductDTO>> reportByCategory(@RequestParam String category) {
-        return ResponseEntity.ok(service.getByCategory(category));
+    public ResponseEntity<List<ProductDTO>> reportByCategory(
+            @RequestParam String category) {
+
+        return ResponseEntity.ok(
+            service.getByCategory(category)
+        );
     }
 
-    /** Rep: TopStock - GET /reports/top-stock?limit= */
+    // Top stock report
+
     @GetMapping("/reports/top-stock")
-    public ResponseEntity<List<ProductDTO>> reportTopStock(@RequestParam(defaultValue = "5") int limit) {
-        return ResponseEntity.ok(service.getTopStock(limit));
+    public ResponseEntity<List<ProductDTO>> reportTopStock(
+            @RequestParam(defaultValue = "5") int limit) {
+
+        return ResponseEntity.ok(
+            service.getTopStock(limit)
+        );
     }
 
-    /** Extra: low-stock warnings - GET /reports/low-stock?threshold= (threshold optional) */
+    // Low stock report
+
     @GetMapping("/reports/low-stock")
-    public ResponseEntity<List<ProductDTO>> reportLowStock(@RequestParam(required = false) Integer threshold) {
-        return ResponseEntity.ok(service.getLowStock(threshold));
+    public ResponseEntity<List<ProductDTO>> reportLowStock(
+            @RequestParam(required = false) Integer threshold) {
+
+        return ResponseEntity.ok(
+            service.getLowStock(threshold)
+        );
     }
 }
